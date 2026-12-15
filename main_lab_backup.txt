@@ -1,0 +1,307 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart'
+    as http;
+
+void
+main() =>
+    runApp(
+      const CraveBitesLabApp(),
+    );
+
+class CraveBitesLabApp
+    extends
+        StatelessWidget {
+  const CraveBitesLabApp({
+    super.key,
+  });
+
+  @override
+  Widget
+  build(
+    BuildContext
+    context,
+  ) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Crave Bites Lab',
+      theme: ThemeData(
+        colorSchemeSeed: Colors.amber,
+        useMaterial3: true,
+      ),
+      home: const LabHomePage(),
+    );
+  }
+}
+
+class LabHomePage
+    extends
+        StatefulWidget {
+  const LabHomePage({
+    super.key,
+  });
+
+  @override
+  State<
+    LabHomePage
+  >
+  createState() =>
+      _LabHomePageState();
+}
+
+class _LabHomePageState
+    extends
+        State<
+          LabHomePage
+        > {
+  final emailController =
+      TextEditingController();
+  final passwordController =
+      TextEditingController();
+  String
+  apiResult =
+      'Press GET or POST to see the response here.';
+  String
+  signInMessage =
+      '';
+  bool
+  loading =
+      false;
+
+  Future<
+    void
+  >
+  getProducts() async {
+    setState(() {
+      loading = true;
+      apiResult = 'Sending GET request...';
+    });
+    try {
+      final url = Uri.parse(
+        'https://jsonplaceholder.typicode.com/posts/1',
+      );
+      final response = await http.get(
+        url,
+      );
+      setState(() {
+        apiResult = 'GET STATUS: ${response.statusCode}\n\n${response.body}';
+      });
+    } catch (
+      e
+    ) {
+      setState(
+        () => apiResult = 'GET ERROR: $e',
+      );
+    } finally {
+      setState(
+        () => loading = false,
+      );
+    }
+  }
+
+  Future<
+    void
+  >
+  postOrder() async {
+    setState(() {
+      loading = true;
+      apiResult = 'Sending POST request...';
+    });
+    try {
+      final url = Uri.parse(
+        'https://jsonplaceholder.typicode.com/posts',
+      );
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: jsonEncode({
+          'title': 'Crave Bites Sample Order',
+          'body': 'Zinger Burger - Quantity: 1 - Total: Rs 450',
+          'userId': 1,
+        }),
+      );
+      setState(() {
+        apiResult = 'POST STATUS: ${response.statusCode}\n\n${response.body}';
+      });
+    } catch (
+      e
+    ) {
+      setState(
+        () => apiResult = 'POST ERROR: $e',
+      );
+    } finally {
+      setState(
+        () => loading = false,
+      );
+    }
+  }
+
+  void
+  practiceSignIn() {
+    final email =
+        emailController.text.trim();
+    final password =
+        passwordController.text;
+    setState(() {
+      if (!email.contains('@') ||
+          password.length <
+              6) {
+        signInMessage = 'Enter a valid email and a password of at least 6 characters.';
+      } else {
+        signInMessage = 'Sign-in practice successful (local demo only).';
+      }
+    });
+  }
+
+  @override
+  void
+  dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget
+  build(
+    BuildContext
+    context,
+  ) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Crave Bites | Week 11 Lab',
+        ),
+        backgroundColor: Colors.amber,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'API Request Practice',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(
+            height: 8,
+          ),
+          const Text(
+            'GET retrieves a sample record. POST sends a sample order.',
+          ),
+          const SizedBox(
+            height: 12,
+          ),
+          Wrap(
+            spacing: 10,
+            children: [
+              ElevatedButton.icon(
+                onPressed: loading
+                    ? null
+                    : getProducts,
+                icon: const Icon(
+                  Icons.download,
+                ),
+                label: const Text('GET Request'),
+              ),
+              ElevatedButton.icon(
+                onPressed: loading
+                    ? null
+                    : postOrder,
+                icon: const Icon(
+                  Icons.send,
+                ),
+                label: const Text('POST Request'),
+              ),
+            ],
+          ),
+          if (loading) const LinearProgressIndicator(),
+          const SizedBox(
+            height: 12,
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.grey.shade300,
+              ),
+            ),
+            child: SelectableText(
+              apiResult,
+            ),
+          ),
+          const Divider(
+            height: 36,
+          ),
+          const Text(
+            'Simple Email / Password Sign-in',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(
+            height: 12,
+          ),
+          TextField(
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+              labelText: 'Email',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(
+                Icons.email,
+              ),
+            ),
+          ),
+          const SizedBox(
+            height: 12,
+          ),
+          TextField(
+            controller: passwordController,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Password',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(
+                Icons.lock,
+              ),
+            ),
+          ),
+          const SizedBox(
+            height: 12,
+          ),
+          ElevatedButton(
+            onPressed: practiceSignIn,
+            child: const Text('Sign in'),
+          ),
+          if (signInMessage.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                signInMessage,
+              ),
+            ),
+          const SizedBox(
+            height: 20,
+          ),
+          const Text(
+            'Note: This is a lab demonstration. Sign-in is local validation only; '
+            'it does not authenticate a real user or store passwords.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

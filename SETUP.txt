@@ -1,0 +1,79 @@
+CRAVE BITES - MODULE A (AUTH AND ONBOARDING) - CLEAN ARCHITECTURE
+Owner: Muhammad Ibad Malik (24PWBCS1244)
+
+SCREENS IN THIS PACKAGE (10)
+Customer: Splash, Onboarding, Choose role, Login, Sign up, Verify, Forgot password
+Rider:    Rider welcome, Rider login, Rider verify
+
+HOW TO ADD IT TO YOUR PROJECT (H:\5th Semester\MAD Project\crave_bites)
+1. Extract this zip INTO the project root. Say yes to merge/replace.
+   - It adds lib/core, lib/features, lib/app.dart, lib/injection.dart, test/, assets/
+   - It replaces lib/main.dart
+   - It does NOT include lib/firebase_options.dart: keep your own file.
+2. Delete the default test file: test\widget_test.dart (the counter test will fail).
+3. In the project folder run:
+      flutter pub add provider google_fonts
+   (firebase_core, firebase_auth and cloud_firestore are already added.)
+4. Open pubspec.yaml. At the bottom, inside the "flutter:" section, add
+   (2 spaces before "assets:", 4 spaces before the dash):
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+5. Run:
+      flutter pub get
+      flutter analyze
+      flutter test
+      flutter run -d chrome
+
+FIREBASE CHECK (console.firebase.google.com, project crave-bites-cb)
+- Build > Authentication > Sign-in method > Email/Password must be Enabled.
+- Build > Firestore Database must exist (test mode). Sign up saves users/{uid}.
+
+TEST FLOW
+Splash -> Onboarding -> Choose role
+ Customer: Login / Sign Up (real Firebase) -> Verify (type any 4 digits) -> Home placeholder
+ Forgot Password: Email option sends a real Firebase reset email
+ Rider: Rider welcome -> Rider login (phone) -> Rider verify (any 4 digits) -> Rider Home placeholder
+Home and Rider Home are placeholders owned by Module B (Maryam). Replace them in
+lib/core/routes/app_router.dart when those pages exist.
+
+FOLDER STRUCTURE (feature-first clean architecture)
+lib/
+  main.dart, app.dart, injection.dart     start up and dependency wiring
+  core/                                   shared by every feature
+    constants/ theme/ routes/ error/ utils/ widgets/
+  features/
+    auth/
+      domain/            PURE DART. No Flutter, no Firebase.
+        entities/        AppUser, UserRole
+        repositories/    AuthRepository (contract only)
+        usecases/        SignInWithEmail, SignUpWithEmail, SendPasswordReset,
+                         RequestRiderCode, VerifyRiderCode, SignOut, GetCurrentUser
+      data/              Implements the contract; the only place Firebase is used
+        models/          UserModel (AppUser + Firebase conversion)
+        datasources/     AuthRemoteDataSource (FirebaseAuth + Firestore)
+        repositories/    AuthRepositoryImpl
+      presentation/      Flutter UI
+        providers/       AuthProvider (Provider + ChangeNotifier)
+        pages/           the 10 screens
+        widgets/         onboarding view, code entry view, role card, etc.
+
+DEPENDENCY RULE
+presentation -> domain <- data. Domain depends on nothing. The UI calls use cases
+through AuthProvider, use cases call the AuthRepository contract, and
+AuthRepositoryImpl (data layer) talks to Firebase. Swapping Firebase for another
+backend only changes the data layer.
+
+HOW TEAMMATES FOLLOW THE SAME PATTERN
+Each module gets its own folder: lib/features/<name>/{domain,data,presentation}.
+Examples: features/menu (Maryam), features/orders (Izaz). Add each feature's
+providers to buildProviders() in lib/injection.dart and its routes to
+lib/core/routes/app_routes.dart and app_router.dart.
+
+DEMO PARTS (as in the approved design, "any 4 digits")
+- Customer 4-digit Verify code and Rider phone code are demo checks.
+- Google and Apple buttons show a "coming soon" message.
+- Phone reset in Forgot Password is a demo message.

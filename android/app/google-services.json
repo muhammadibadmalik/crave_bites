@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "477420170560",
+    "project_id": "crave-bites-cb",
+    "storage_bucket": "crave-bites-cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477420170560:android:89eecba28abddcf7115ea5",
+        "android_client_info": {
+          "package_name": "com.cravebites.crave_bites"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDABuObZEZpjIo761q6epAGrc91sLzI4zQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
