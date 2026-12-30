@@ -16,6 +16,11 @@ import 'features/auth/domain/usecases/sign_out.dart';
 import 'features/auth/domain/usecases/sign_up_with_email.dart';
 import 'features/auth/domain/usecases/verify_rider_code.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/rider/data/repositories/firebase_rider_repository.dart';
+import 'features/rider/domain/repositories/rider_repository.dart';
+import 'shop/providers/app_state.dart';
+import 'shop/providers/cart_provider.dart';
+import 'shop/providers/menu_provider.dart';
 
 /// Dependency wiring in one place: data source -> repository -> use cases -> provider.
 /// Call after Firebase.initializeApp().
@@ -39,5 +44,10 @@ List<SingleChildWidget> buildProviders() {
         getCurrentUser: GetCurrentUser(repository),
       ),
     ),
+    // Module B (Maryam): shop state
+    ChangeNotifierProvider<CartProvider>(create: (_) => CartProvider()),
+    ChangeNotifierProvider<AppState>(create: (_) => AppState()),
+    ChangeNotifierProvider<MenuProvider>(create: (_) => MenuProvider()),
+    Provider<RiderRepository>(create: (_) => FirebaseRiderRepository()),
   ];
 }

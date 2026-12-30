@@ -6,8 +6,7 @@ import '../../../../core/widgets/otp_boxes.dart';
 import '../../../../core/widgets/primary_button.dart';
 import 'auth_page_scaffold.dart';
 
-/// 4-digit code screen with on-screen keypad. Shared by the customer Verify
-/// page and the Rider Verify page.
+/// Code screen with an on-screen keypad, shared by customer and rider flows.
 class CodeEntryView extends StatefulWidget {
   const CodeEntryView({
     super.key,
@@ -16,6 +15,7 @@ class CodeEntryView extends StatefulWidget {
     required this.buttonLabel,
     required this.onSubmit,
     required this.onResend,
+    this.codeLength = 4,
     this.loading = false,
   });
 
@@ -24,6 +24,7 @@ class CodeEntryView extends StatefulWidget {
   final String buttonLabel;
   final void Function(String code) onSubmit;
   final VoidCallback onResend;
+  final int codeLength;
   final bool loading;
 
   @override
@@ -31,15 +32,18 @@ class CodeEntryView extends StatefulWidget {
 }
 
 class _CodeEntryViewState extends State<CodeEntryView> {
-  static const int _length = 4;
   String _code = '';
 
   void _add(String digit) {
-    if (_code.length < _length) setState(() => _code += digit);
+    if (_code.length < widget.codeLength) {
+      setState(() => _code += digit);
+    }
   }
 
   void _backspace() {
-    if (_code.isNotEmpty) setState(() => _code = _code.substring(0, _code.length - 1));
+    if (_code.isNotEmpty) {
+      setState(() => _code = _code.substring(0, _code.length - 1));
+    }
   }
 
   @override
@@ -56,10 +60,14 @@ class _CodeEntryViewState extends State<CodeEntryView> {
           Text(
             widget.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: AppColors.muted,
+            ),
           ),
           const SizedBox(height: 24),
-          OtpBoxes(code: _code, length: _length),
+          OtpBoxes(code: _code, length: widget.codeLength),
           const SizedBox(height: 14),
           Wrap(
             alignment: WrapAlignment.center,

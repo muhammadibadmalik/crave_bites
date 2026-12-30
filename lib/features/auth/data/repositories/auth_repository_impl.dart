@@ -7,8 +7,7 @@ import '../datasources/auth_remote_data_source.dart';
 /// Implements the domain contract on top of Firebase.
 ///
 /// Customers: email + password, email verification link, role from Firestore.
-/// Riders: real Firebase session and Firestore profile; the SMS code is a demo
-/// until Firebase phone authentication is added in Week 14.
+/// Riders authenticate with Firebase Phone Auth and retain a Firestore profile.
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remote);
 
@@ -25,11 +24,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AppUser> signInWithEmail({required String email, required String password}) async {
+  Future<AppUser> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
     final user = await _remote.signInWithEmail(email.trim(), password);
     if (user.role != UserRole.customer) {
       await _remote.signOut();
-      throw const AuthFailure('This is a rider account. Please use Rider login.');
+      throw const AuthFailure(
+        'This is a rider account. Please use Rider login.',
+      );
     }
     _session = user;
     return user;
@@ -41,7 +45,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final user = await _remote.signUpWithEmail(name.trim(), email.trim(), password);
+    final user = await _remote.signUpWithEmail(
+      name.trim(),
+      email.trim(),
+      password,
+    );
     _session = user;
     return user;
   }
@@ -51,7 +59,9 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = await _remote.signInWithGoogle();
     if (user.role != UserRole.customer) {
       await _remote.signOut();
-      throw const AuthFailure('This is a rider account. Please use Rider login.');
+      throw const AuthFailure(
+        'This is a rider account. Please use Rider login.',
+      );
     }
     _session = user;
     return user;
@@ -69,20 +79,33 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> isEmailVerified() => _remote.isEmailVerified();
 
   @override
-  Future<void> requestRiderCode({required String phone}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+  Future<void> requestRiderCode({
+    required String phone,
+    String riderName = '',
+  }) {
+    return _remote.requestRiderCode(
+      _normalizePakistaniPhone(phone),
+      riderName.trim(),
+    );
   }
 
   @override
-  Future<AppUser> verifyRiderCode({required String phone, required String code}) async {
-    if (code.length != 4) {
-      throw const AuthFailure('Enter all 4 digits.');
-    }
-    final normalized = phone.replaceAll(' ', '');
-    final local = normalized.startsWith('0') ? normalized.substring(1) : normalized;
-    final user = await _remote.signInRider('+92$local');
+  Future<AppUser> verifyRiderCode({
+    required String phone,
+    required String code,
+  }) async {
+    final user = await _remote.verifyRiderCode(
+      _normalizePakistaniPhone(phone),
+      code.trim(),
+    );
     _session = user;
     return user;
+  }
+
+  String _normalizePakistaniPhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('92')) return '+$digits';
+    return '+92${digits.startsWith('0') ? digits.substring(1) : digits}';
   }
 
   @override

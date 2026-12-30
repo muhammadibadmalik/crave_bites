@@ -6,7 +6,7 @@ class RequestRiderCode {
 
   final AuthRepository _repository;
 
-  Future<void> call({required String phone}) {
-    return _repository.requestRiderCode(phone: phone);
+  Future<void> call({required String phone, String riderName = ''}) {
+    return _repository.requestRiderCode(phone: phone, riderName: riderName);
   }
 }

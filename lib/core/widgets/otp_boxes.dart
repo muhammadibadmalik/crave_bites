@@ -12,15 +12,17 @@ class OtpBoxes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final boxWidth = length > 4 ? 42.0 : 52.0;
+    final horizontalMargin = length > 4 ? 3.0 : 6.0;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(length, (i) {
         final active = i == code.length;
         final digit = i < code.length ? code[i] : '';
         return Container(
-          width: 52,
+          width: boxWidth,
           height: 58,
-          margin: const EdgeInsets.symmetric(horizontal: 6),
+          margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: active ? AppColors.yellowSoft : Colors.white,

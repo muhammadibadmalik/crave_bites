@@ -10,7 +10,10 @@ abstract class AuthRepository {
   /// Reloads the signed-in user (and their role) from Firebase when the app starts.
   Future<AppUser?> restoreSession();
 
-  Future<AppUser> signInWithEmail({required String email, required String password});
+  Future<AppUser> signInWithEmail({
+    required String email,
+    required String password,
+  });
 
   Future<AppUser> signUpWithEmail({
     required String name,
@@ -28,12 +31,13 @@ abstract class AuthRepository {
   /// True when the user has opened the link in the verification email.
   Future<bool> isEmailVerified();
 
-  /// Rider phone sign-in. The code is still a demo (any 4 digits) until
-  /// Firebase phone authentication is added in Week 14; the rider session and
-  /// profile are real (Firebase Auth + Firestore).
-  Future<void> requestRiderCode({required String phone});
+  /// Sends a Firebase phone-authentication code to the rider.
+  Future<void> requestRiderCode({required String phone, String riderName = ''});
 
-  Future<AppUser> verifyRiderCode({required String phone, required String code});
+  Future<AppUser> verifyRiderCode({
+    required String phone,
+    required String code,
+  });
 
   Future<void> signOut();
 }

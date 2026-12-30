@@ -21,12 +21,20 @@ class FakeAuthRepository implements AuthRepository {
   Future<bool> isEmailVerified() async => true;
 
   @override
-  Future<AppUser> signInWithEmail({required String email, required String password}) async {
+  Future<AppUser> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
     lastEmail = email;
     if (password != 'secret1') {
       throw const AuthFailure('Incorrect email or password.');
     }
-    return AppUser(id: '1', name: 'Test', email: email, role: UserRole.customer);
+    return AppUser(
+      id: '1',
+      name: 'Test',
+      email: email,
+      role: UserRole.customer,
+    );
   }
 
   @override
@@ -40,18 +48,34 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser> signInWithGoogle() async {
-    return const AppUser(id: 'g1', name: 'Google User', email: 'g@b.com', role: UserRole.customer);
+    return const AppUser(
+      id: 'g1',
+      name: 'Google User',
+      email: 'g@b.com',
+      role: UserRole.customer,
+    );
   }
 
   @override
   Future<void> sendPasswordReset({required String email}) async {}
 
   @override
-  Future<void> requestRiderCode({required String phone}) async {}
+  Future<void> requestRiderCode({
+    required String phone,
+    String riderName = '',
+  }) async {}
 
   @override
-  Future<AppUser> verifyRiderCode({required String phone, required String code}) async {
-    return AppUser(id: 'r1', name: 'Rider', phone: '+92$phone', role: UserRole.rider);
+  Future<AppUser> verifyRiderCode({
+    required String phone,
+    required String code,
+  }) async {
+    return AppUser(
+      id: 'r1',
+      name: 'Rider',
+      phone: '+92$phone',
+      role: UserRole.rider,
+    );
   }
 
   @override
