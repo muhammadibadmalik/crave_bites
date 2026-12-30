@@ -1,7 +1,6 @@
 /// Route names for the whole app.
 ///
-/// Module A (Auth) owns the first group. The second group are screens owned by
-/// the other modules; until they are built, they open a placeholder page.
+/// Names for authentication, customer, and rider screens.
 class AppRoutes {
   AppRoutes._();
 
@@ -17,7 +16,11 @@ class AppRoutes {
   static const String riderLogin = '/rider-login';
   static const String riderVerify = '/rider-verify';
 
-  // Other modules (placeholders for now)
+  // Customer and rider modules
   static const String home = '/home';
   static const String riderHome = '/rider-home';
+
+  // Used by Maryam's cart/product screens; Module C (Izaz) builds them
+  static const String checkout = '/checkout';
+  static const String location = '/location';
 }

@@ -12,7 +12,7 @@ HOW TO ADD IT TO YOUR PROJECT (H:\5th Semester\MAD Project\crave_bites)
    - It does NOT include lib/firebase_options.dart: keep your own file.
 2. Delete the default test file: test\widget_test.dart (the counter test will fail).
 3. In the project folder run:
-      flutter pub add provider google_fonts
+      flutter pub add provider
    (firebase_core, firebase_auth and cloud_firestore are already added.)
 4. Open pubspec.yaml. At the bottom, inside the "flutter:" section, add
    (2 spaces before "assets:", 4 spaces before the dash):
@@ -28,17 +28,38 @@ flutter:
       flutter test
       flutter run -d chrome
 
+Poppins is bundled in assets/images and registered in pubspec.yaml, so the
+application typography does not depend on fetching fonts at runtime.
+
 FIREBASE CHECK (console.firebase.google.com, project crave-bites-cb)
 - Build > Authentication > Sign-in method > Email/Password must be Enabled.
+- Enable Phone sign-in for rider SMS verification.
+- Authentication > Settings > SMS region policy must allow Pakistan (+92).
+- Add the Android app's SHA-1 and SHA-256 signing certificates in Firebase.
+- For web, add the site domain to Authentication > Settings > Authorized domains.
 - Build > Firestore Database must exist (test mode). Sign up saves users/{uid}.
+- Merge firestore_rules_orders_block.txt into your existing Firestore rules.
+- Your users/{uid} rules must allow a verified rider to create/read its profile
+  and update isOnline/updatedAt while preserving role and profile fields.
+- A verified phone signs into the same Firebase Auth UID each time. Rider
+  profiles are saved at users/{uid} with name, phone, role, online state, and
+  creation time.
+- To stay on the Spark plan, add a fictional phone number and six-digit test
+  code under Authentication > Sign-in method > Phone > Phone numbers for
+  testing. Sign in with that exact number/code; Firebase sends no SMS.
+- Real phone numbers require the Blaze plan and SMS is billed per message.
 
 TEST FLOW
 Splash -> Onboarding -> Choose role
- Customer: Login / Sign Up (real Firebase) -> Verify (type any 4 digits) -> Home placeholder
+ Customer: Login / Sign Up (real Firebase) -> Verify (type any 4 digits) -> Shop home
  Forgot Password: Email option sends a real Firebase reset email
- Rider: Rider welcome -> Rider login (phone) -> Rider verify (any 4 digits) -> Rider Home placeholder
-Home and Rider Home are placeholders owned by Module B (Maryam). Replace them in
-lib/core/routes/app_router.dart when those pages exist.
+ Rider (Spark): Rider welcome -> enter the configured test number -> enter its
+ configured 6-digit test code (no SMS is sent) ->
+ Rider home -> accept order -> update delivery steps -> chat with customer
+
+The first verified phone sign-in creates a rider profile. Before a public
+production deployment, add server-controlled rider approval/claims so any
+verified phone cannot self-register as a rider.
 
 FOLDER STRUCTURE (feature-first clean architecture)
 lib/
@@ -73,7 +94,7 @@ Examples: features/menu (Maryam), features/orders (Izaz). Add each feature's
 providers to buildProviders() in lib/injection.dart and its routes to
 lib/core/routes/app_routes.dart and app_router.dart.
 
-DEMO PARTS (as in the approved design, "any 4 digits")
-- Customer 4-digit Verify code and Rider phone code are demo checks.
+DEMO PARTS
+- Customer 4-digit verification screen is a design/demo check, not Firebase OTP.
 - Google and Apple buttons show a "coming soon" message.
 - Phone reset in Forgot Password is a demo message.

@@ -5,16 +5,9 @@ import '../constants/app_colors.dart';
 class AppTheme {
   AppTheme._();
 
-  /// The design uses Poppins. To use it: put Poppins-Regular.ttf, -Medium.ttf,
-  /// -SemiBold.ttf and -Bold.ttf in assets/fonts/, register them in
-  /// pubspec.yaml under `fonts:`, then change this to 'Poppins'.
-  /// null = the device's default font.
-  static const String?
-  fontFamily =
-      null;
+  static const String fontFamily = 'Poppins';
 
-  static ThemeData
-  get light {
+  static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -31,15 +24,14 @@ class AppTheme {
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
       textTheme: base.textTheme.apply(
+        fontFamily: fontFamily,
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
-        contentTextStyle: TextStyle(
-          color: Colors.white,
-        ),
+        contentTextStyle: TextStyle(color: Colors.white),
       ),
     );
   }

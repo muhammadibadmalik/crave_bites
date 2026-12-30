@@ -22,10 +22,12 @@ class RiderLoginPage extends StatefulWidget {
 
 class _RiderLoginPageState extends State<RiderLoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
   final _phone = TextEditingController();
 
   @override
   void dispose() {
+    _name.dispose();
     _phone.dispose();
     super.dispose();
   }
@@ -33,7 +35,10 @@ class _RiderLoginPageState extends State<RiderLoginPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
-    final ok = await auth.requestRiderCode(_phone.text);
+    final ok = await auth.requestRiderCode(
+      _phone.text,
+      riderName: _name.text.trim(),
+    );
     if (!mounted) return;
     if (ok) {
       Navigator.of(context).pushNamed(AppRoutes.riderVerify);
@@ -58,7 +63,10 @@ class _RiderLoginPageState extends State<RiderLoginPage> {
                 const CraveLogo(height: 32),
                 const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.yellow,
                     borderRadius: BorderRadius.circular(99),
@@ -73,14 +81,24 @@ class _RiderLoginPageState extends State<RiderLoginPage> {
             const SizedBox(height: 28),
             const Text(
               'Sign in to start delivering',
-              style: TextStyle(fontSize: 26, height: 1.25, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 26,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
-              "We'll text you a code to sign in. No passwords.",
+              "We'll text you a Firebase verification code.",
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
             const SizedBox(height: 22),
+            AppTextField(
+              controller: _name,
+              hint: 'Full name (first-time riders)',
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 14),
             AppTextField(
               controller: _phone,
               hint: 'Phone number',
@@ -97,7 +115,10 @@ class _RiderLoginPageState extends State<RiderLoginPage> {
                   children: [
                     const Text(
                       '🇵🇰 +92',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Container(width: 1, height: 22, color: AppColors.line),
@@ -108,7 +129,11 @@ class _RiderLoginPageState extends State<RiderLoginPage> {
           ],
         ),
       ),
-      footer: PrimaryButton(label: 'Continue', loading: loading, onPressed: _submit),
+      footer: PrimaryButton(
+        label: 'Continue',
+        loading: loading,
+        onPressed: _submit,
+      ),
     );
   }
 }

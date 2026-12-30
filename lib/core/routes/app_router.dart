@@ -10,6 +10,9 @@ import '../../features/auth/presentation/pages/role_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/verify_page.dart';
+import '../../features/rider/presentation/pages/rider_home_page.dart';
+import '../../orders/screens/checkout_screen.dart';
+import '../../shop/screens/main_shell.dart';
 import '../widgets/placeholder_page.dart';
 import 'app_routes.dart';
 
@@ -40,15 +43,13 @@ class AppRouter {
       case AppRoutes.riderVerify:
         page = const RiderVerifyPage();
       case AppRoutes.home:
-        page = const PlaceholderPage(
-          title: 'Customer Home',
-          note: 'Home belongs to Module B (Maryam).',
-        );
+        page = const MainShell();
       case AppRoutes.riderHome:
-        page = const PlaceholderPage(
-          title: 'Rider Home',
-          note: 'Rider Home belongs to Module B (Maryam).',
-        );
+        page = const RiderHomePage();
+      case AppRoutes.checkout:
+        page = const CheckoutScreen();
+      case AppRoutes.location:
+        page = const CheckoutScreen(); // address is entered at checkout
       default:
         page = const PlaceholderPage(
           title: 'Page not found',

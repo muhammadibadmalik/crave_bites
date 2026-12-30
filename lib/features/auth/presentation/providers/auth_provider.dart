@@ -31,17 +31,17 @@ class AuthProvider extends ChangeNotifier {
     required RestoreSession restoreSession,
     required SignOut signOut,
     required GetCurrentUser getCurrentUser,
-  })  : _signInWithEmail = signInWithEmail,
-        _signInWithGoogle = signInWithGoogle,
-        _signUpWithEmail = signUpWithEmail,
-        _sendPasswordReset = sendPasswordReset,
-        _sendEmailVerification = sendEmailVerification,
-        _checkEmailVerified = checkEmailVerified,
-        _requestRiderCode = requestRiderCode,
-        _verifyRiderCode = verifyRiderCode,
-        _restoreSession = restoreSession,
-        _signOut = signOut,
-        _getCurrentUser = getCurrentUser;
+  }) : _signInWithEmail = signInWithEmail,
+       _signInWithGoogle = signInWithGoogle,
+       _signUpWithEmail = signUpWithEmail,
+       _sendPasswordReset = sendPasswordReset,
+       _sendEmailVerification = sendEmailVerification,
+       _checkEmailVerified = checkEmailVerified,
+       _requestRiderCode = requestRiderCode,
+       _verifyRiderCode = verifyRiderCode,
+       _restoreSession = restoreSession,
+       _signOut = signOut,
+       _getCurrentUser = getCurrentUser;
 
   final SignInWithEmail _signInWithEmail;
   final SignInWithGoogle _signInWithGoogle;
@@ -62,6 +62,7 @@ class AuthProvider extends ChangeNotifier {
   /// Values carried between screens (sign up -> verify, rider login -> verify).
   String pendingEmail = '';
   String pendingPhone = '';
+  String pendingRiderName = '';
 
   bool get loading => _loading;
   String? get error => _error;
@@ -110,7 +111,11 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signUp(String name, String email, String password) {
     return _run(() async {
-      _user = await _signUpWithEmail(name: name, email: email, password: password);
+      _user = await _signUpWithEmail(
+        name: name,
+        email: email,
+        password: password,
+      );
       pendingEmail = email.trim();
     });
   }
@@ -132,16 +137,20 @@ class AuthProvider extends ChangeNotifier {
     return ok && verified;
   }
 
-  Future<bool> requestRiderCode(String phone) {
+  Future<bool> requestRiderCode(String phone, {String riderName = ''}) {
     return _run(() async {
-      await _requestRiderCode(phone: phone);
-      pendingPhone = phone.replaceAll(' ', '');
+      await _requestRiderCode(phone: phone, riderName: riderName);
+      final digits = phone.replaceAll(RegExp(r'\D'), '');
+      pendingPhone = digits.startsWith('0') ? digits.substring(1) : digits;
+      pendingRiderName = riderName.trim();
     });
   }
 
   Future<bool> verifyRiderCode(String code) {
     return _run(() async {
       _user = await _verifyRiderCode(phone: pendingPhone, code: code);
+      pendingPhone = '';
+      pendingRiderName = '';
     });
   }
 
@@ -150,6 +159,7 @@ class AuthProvider extends ChangeNotifier {
     _user = null;
     pendingEmail = '';
     pendingPhone = '';
+    pendingRiderName = '';
     notifyListeners();
   }
 }

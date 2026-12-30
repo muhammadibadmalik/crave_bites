@@ -17,24 +17,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fake_auth_repository.dart';
 
 AuthProvider buildProvider(FakeAuthRepository repo) => AuthProvider(
-      signInWithEmail: SignInWithEmail(repo),
-      signInWithGoogle: SignInWithGoogle(repo),
-      signUpWithEmail: SignUpWithEmail(repo),
-      sendPasswordReset: SendPasswordReset(repo),
-      sendEmailVerification: SendEmailVerification(repo),
-      checkEmailVerified: CheckEmailVerified(repo),
-      restoreSession: RestoreSession(repo),
-      requestRiderCode: RequestRiderCode(repo),
-      verifyRiderCode: VerifyRiderCode(repo),
-      signOut: SignOut(repo),
-      getCurrentUser: GetCurrentUser(repo),
-    );
+  signInWithEmail: SignInWithEmail(repo),
+  signInWithGoogle: SignInWithGoogle(repo),
+  signUpWithEmail: SignUpWithEmail(repo),
+  sendPasswordReset: SendPasswordReset(repo),
+  sendEmailVerification: SendEmailVerification(repo),
+  checkEmailVerified: CheckEmailVerified(repo),
+  restoreSession: RestoreSession(repo),
+  requestRiderCode: RequestRiderCode(repo),
+  verifyRiderCode: VerifyRiderCode(repo),
+  signOut: SignOut(repo),
+  getCurrentUser: GetCurrentUser(repo),
+);
 
 void main() {
   group('SignInWithEmail use case', () {
     test('returns the user and passes the email to the repository', () async {
       final repo = FakeAuthRepository();
-      final user = await SignInWithEmail(repo)(email: 'a@b.com', password: 'secret1');
+      final user = await SignInWithEmail(repo)(
+        email: 'a@b.com',
+        password: 'secret1',
+      );
       expect(user.email, 'a@b.com');
       expect(user.role, UserRole.customer);
       expect(repo.lastEmail, 'a@b.com');
@@ -72,10 +75,16 @@ void main() {
 
     test('rider flow keeps the phone and signs in as a rider', () async {
       final provider = buildProvider(FakeAuthRepository());
-      expect(await provider.requestRiderCode('300 1234567'), isTrue);
+      expect(
+        await provider.requestRiderCode('300 1234567', riderName: 'Test Rider'),
+        isTrue,
+      );
       expect(provider.pendingPhone, '3001234567');
-      expect(await provider.verifyRiderCode('1234'), isTrue);
+      expect(provider.pendingRiderName, 'Test Rider');
+      expect(await provider.verifyRiderCode('123456'), isTrue);
       expect(provider.currentUser?.role, UserRole.rider);
+      expect(provider.pendingPhone, isEmpty);
+      expect(provider.pendingRiderName, isEmpty);
     });
   });
 }

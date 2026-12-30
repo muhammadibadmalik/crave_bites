@@ -1,0 +1,59 @@
+// Merge this block into your existing:
+// match /databases/{database}/documents { ... }
+// Keep your existing "users" and "products" rules. isRider() relies on the
+// signed-in rider's users/{uid}.role field.
+function isRider() {
+  return request.auth != null
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'rider';
+}
+
+match /orders/{orderId} {
+  allow create: if request.auth != null
+                && request.resource.data.userId == request.auth.uid
+                && request.resource.data.status == 'placed'
+                && request.resource.data.riderId == null;
+
+  allow read: if request.auth != null
+    && (resource.data.userId == request.auth.uid
+      || (isRider()
+        && (resource.data.riderId == request.auth.uid
+          || (resource.data.status == 'placed' && resource.data.riderId == null))));
+
+  allow update: if request.auth != null
+    && ((resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']))
+      || (isRider()
+        && resource.data.status == 'placed'
+        && resource.data.riderId == null
+        && request.resource.data.riderId == request.auth.uid
+        && request.resource.data.status == 'placed'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['riderId', 'riderName', 'riderStep', 'acceptedAt']))
+      || (isRider()
+        && resource.data.riderId == request.auth.uid
+        && request.resource.data.riderId == request.auth.uid
+        && request.resource.data.riderStep == resource.data.riderStep + 1
+        && request.resource.data.riderStep in [1, 2, 3]
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['riderStep', 'status', 'deliveredAt'])
+        && ((request.resource.data.riderStep == 1
+              && request.resource.data.status == 'on_the_way')
+          || (request.resource.data.riderStep == 2
+              && request.resource.data.status == resource.data.status)
+          || (request.resource.data.riderStep == 3
+              && request.resource.data.status == 'delivered'))));
+
+  match /messages/{messageId} {
+    allow read: if request.auth != null
+      && (get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+        || (isRider()
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.riderId == request.auth.uid));
+    allow create: if request.auth != null
+      && request.resource.data.senderId == request.auth.uid
+      && (get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+        || (isRider()
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.riderId == request.auth.uid))
+      && request.resource.data.text is string;
+  }
+}
